@@ -5,7 +5,7 @@ from fastapi import Request
 from prometheus_client import generate_latest
 
 from src import api
-from src.metrics import RuntimeCollector
+from src.metrics import RENDER_REQUESTS, RuntimeCollector
 
 
 def test_metric_route_never_uses_image_ids():
@@ -138,8 +138,15 @@ def test_global_registry_renders_runtime_metrics():
 
 def test_metrics_scrape_without_sysconf(monkeypatch):
     monkeypatch.delattr("os.sysconf", raising=False)
+    labels = ("test", "png", "normal")
+    RENDER_REQUESTS.labels(*labels).inc()
+    try:
+        lines = generate_latest().splitlines()
+    finally:
+        RENDER_REQUESTS.remove(*labels)
 
-    payload = generate_latest()
-
-    assert b"t2i_render_requests_total" in payload
-    assert b"t2i_child_processes 0.0" in payload.splitlines()
+    assert (
+        b't2i_render_requests_total{format="png",result="test",scale="normal"} 1.0'
+        in lines
+    )
+    assert b"t2i_child_processes 0.0" in lines
