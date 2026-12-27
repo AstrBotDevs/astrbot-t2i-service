@@ -9,6 +9,7 @@ A simple web service that converts HTML/templates to images, with image lifecycl
 ## Environment Variables
 
 - `PORT`: Service port, default is 8999
+- `RENDER_OFFLINE` defaults to `false`. Set it to `true` and restart the service to prevent Chromium from waiting on unreachable CDNs. Remote scripts, styles, fonts, and images will be unavailable. Use self-contained templates or provide a fallback for missing assets.
 - `IMAGE_LIFETIME_HOURS`: Image lifetime in hours, default is 24 hours. Images older than this will be automatically cleaned up
 - `STORAGE_BACKEND`: Image storage backend. Supports `local` (default), `s3`, and `r2`
 
