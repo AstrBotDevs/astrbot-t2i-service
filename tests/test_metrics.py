@@ -134,3 +134,12 @@ def test_global_registry_renders_runtime_metrics():
     payload = generate_latest()
 
     assert b"# HELP t2i_chromium_resident_memory_bytes" in payload
+
+
+def test_metrics_scrape_without_sysconf(monkeypatch):
+    monkeypatch.delattr("os.sysconf", raising=False)
+
+    payload = generate_latest()
+
+    assert b"t2i_render_requests_total" in payload
+    assert b"t2i_child_processes 0.0" in payload.splitlines()

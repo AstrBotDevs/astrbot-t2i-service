@@ -216,6 +216,8 @@ def _read_key_values(path: Path) -> dict[str, float]:
 def _process_table() -> dict[int, tuple[int, str, int]]:
     """Return pid -> (ppid, searchable name/cmdline, resident bytes)."""
     table: dict[int, tuple[int, str, int]] = {}
+    if not hasattr(os, "sysconf"):
+        return table
     page_size = os.sysconf("SC_PAGE_SIZE")
 
     try:
