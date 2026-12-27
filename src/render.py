@@ -21,6 +21,7 @@ from .metrics import (
     RENDER_OUTPUT_BYTES,
     RENDER_REQUESTS,
     RENDER_VIEWPORT_PIXELS,
+    _env_flag,
 )
 from .util import generate_data_path
 
@@ -92,6 +93,7 @@ class Text2ImgRender:
     }
 
     def __init__(self):
+        self.offline = _env_flag("RENDER_OFFLINE")
         self.playwright: Playwright | None = None
         self.browser: Browser | None = None
         # Context pool: {"normal": context, "high": context, "ultra": context}
@@ -126,6 +128,7 @@ class Text2ImgRender:
             scale_factor = self.SCALE_FACTOR_MAP.get(level, 1.0)
             self.contexts[level] = await self.browser.new_context(
                 device_scale_factor=scale_factor,
+                offline=self.offline,
             )
             logger.info(
                 f"Created context for level '{level}' with device_scale_factor={scale_factor}"
